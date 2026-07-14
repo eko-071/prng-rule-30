@@ -8,38 +8,26 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-option(BUILD_SHARED_LIBS  "Build shared library instead of static" OFF)
-option(BUILD_EXAMPLES     "Build example program"                  ON)
-option(BUILD_VISUALIZER   "Build animated terminal visualizer"     ON)
-option(BUILD_BENCH        "Build benchmark/dump programs"          ON)
-option(ENABLE_SANITIZERS  "Enable ASan + UBSan"                    OFF)
+option(BUILD_EXAMPLES   "Build example program"              ON)
+option(BUILD_VISUALIZER "Build animated terminal visualizer" ON)
+option(BUILD_BENCH      "Build benchmark/dump programs"      ON)
 
-if(MSVC)
-    set(WARN_FLAGS /W4 /WX)
-else()
-    set(WARN_FLAGS
-        -Wall -Wextra -Wpedantic
-        -Wstrict-prototypes -Wmissing-prototypes
-        -Wshadow -Wconversion -Wdouble-promotion
-        -fno-strict-aliasing
-    )
-endif()
-
-if(ENABLE_SANITIZERS AND NOT MSVC)
-    set(SAN_FLAGS -fsanitize=address,undefined -fno-omit-frame-pointer)
-endif()
+set(WARN_FLAGS
+    -Wall -Wextra -Wpedantic
+    -Wstrict-prototypes -Wmissing-prototypes
+    -Wshadow -Wconversion -Wdouble-promotion
+    -fno-strict-aliasing
+)
 
 add_library(prng30 src/prng.c)
 set_target_properties(prng30 PROPERTIES
-    VERSION ${PROJECT_VERSION} SOVERSION 1
     PUBLIC_HEADER include/prng30.h
 )
 target_include_directories(prng30 PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
-target_compile_options(prng30 PRIVATE ${WARN_FLAGS} ${SAN_FLAGS})
-target_link_options(prng30 INTERFACE ${SAN_FLAGS})
+target_compile_options(prng30 PRIVATE ${WARN_FLAGS})
 
 if(BUILD_EXAMPLES)
     add_executable(example examples/example.c)
@@ -87,8 +75,3 @@ if(BUILD_BENCH)
     endif()
 endif()
 
-install(TARGETS prng30
-    LIBRARY DESTINATION lib
-    ARCHIVE DESTINATION lib
-    PUBLIC_HEADER DESTINATION include
-)
