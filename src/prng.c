@@ -43,7 +43,7 @@ prng30_err prng30_init(prng30_state *st, uint64_t seed, int width) {
         st->row[i] = (i < 64) ? (uint8_t)((seed >> i) & 1) : (uint8_t)(splitmix64(&sm_state) & 1);
     }
 
-    // All-zero and all-one initial states reach a fixed point under Rule 30.
+    // All-zero and all-one rows collapse to the all-zero fixed point under Rule 30.
     int all_zero = 1, all_one = 1;
     for (int i = 0; i < width; i++) {
         if (st->row[i])
@@ -52,7 +52,7 @@ prng30_err prng30_init(prng30_state *st, uint64_t seed, int width) {
             all_one = 0;
     }
     if (all_zero || all_one)
-        st->row[width / 2] = 1;
+        st->row[width / 2] ^= 1;
 
     // width/2 warmup steps guarantee full diffusion under periodic boundaries.
     int warmup = width / 2;

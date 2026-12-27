@@ -99,6 +99,16 @@ void run_core_tests(void) {
         check("seed=UINT64_MAX: non-zero output", prng30_generate(&st, 32) != 0);
         prng30_free(&st);
 
+        prng30_init(&st, UINT64_MAX, 64);
+        check("seed=UINT64_MAX width 64: all-one guard output",
+              prng30_generate(&st, 64) == 0xca1d29dc5ffe5ab1ULL);
+        prng30_free(&st);
+
+        prng30_init(&st, UINT64_MAX, 32);
+        check("seed=UINT64_MAX width 32: all-one guard output",
+              prng30_generate(&st, 64) == 0xb33dee731b1571eeULL);
+        prng30_free(&st);
+
         prng30_init(&st, 123, 64);
         check("nbits=0 returns 0", prng30_generate(&st, 0) == 0);
         prng30_free(&st);
