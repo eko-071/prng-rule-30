@@ -29,10 +29,6 @@ static double prng30_testu01(void) {
     return prng30_generate_double(&g_st);
 }
 
-static unsigned long prng30_testu01_bits(void) {
-    return (unsigned long)prng30_generate(&g_st, 32);
-}
-
 int main(int argc, char *argv[]) {
     int width   = 64;
     int battery = 0;
