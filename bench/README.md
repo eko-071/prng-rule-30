@@ -1,7 +1,30 @@
-# prng30 legacy benchmark results
+# prng30 benchmarking
 
 > **Not cryptographically secure.** Do not use this generator for
 > cryptography.
+
+## Tap extraction tools
+
+`packed_dump` is a bench-only word-packed variant for widths 64 and 128.
+It takes the width, tap count `k`, spacing `d`, start cell, warmup, seed,
+and an optional 64-bit word count:
+
+```sh
+./packed_dump 64 3 8 24 32 0x83bc3059aa1a3f03 1000 > out.bin
+```
+
+For the sweep, `start` is `width/2` and warmup is 1024. For the library
+equality check, use `start = width/2 - width/8`, `k = 3`, `d = width/8`
+and warmup `width/2`.
+
+`packed_check` compares the packed variant against the library at
+`k = 3` for widths 64 and 128 over the recorded seeds:
+
+```sh
+./packed_check 10000
+```
+
+## Legacy benchmark results
 
 These results were collected with the old three-tap extraction scheme
 (`n/2`, `n/2 - n/8`, `n/2 + n/8`) and a `time(NULL)` seed. They are kept
