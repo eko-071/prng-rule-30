@@ -54,6 +54,19 @@ enable_testing()
 add_test(NAME prng30_tests COMMAND tests)
 
 if(BUILD_BENCH)
+    add_library(prng30_packed STATIC bench/packed_prng30.c)
+    target_include_directories(prng30_packed PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bench)
+    target_compile_options(prng30_packed PRIVATE ${WARN_FLAGS})
+
+    add_executable(packed_dump bench/packed_dump.c)
+    target_link_libraries(packed_dump PRIVATE prng30_packed)
+    target_compile_options(packed_dump PRIVATE ${WARN_FLAGS})
+
+    add_executable(packed_check bench/packed_check.c)
+    target_link_libraries(packed_check PRIVATE prng30 prng30_packed)
+    target_compile_options(packed_check PRIVATE ${WARN_FLAGS})
+    add_test(NAME prng30_packed_check COMMAND packed_check)
+
     add_executable(practrand_dump bench/practrand_dump.c)
     target_link_libraries(practrand_dump PRIVATE prng30)
     target_compile_options(practrand_dump PRIVATE ${WARN_FLAGS})
