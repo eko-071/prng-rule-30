@@ -19,7 +19,7 @@ cmake ..
 make
 ```
 
-This produces three binaries inside `build/`:
+This produces three user-facing binaries inside `build/`:
 
 | Binary | Description |
 |---|---|
@@ -28,6 +28,7 @@ This produces three binaries inside `build/`:
 | `prng30_visualizer` | Animated terminal display of the CA |
 
 And one library: `libprng30.a` (static) or `libprng30.so` (shared).
+Benchmark dump programs are built when `BUILD_BENCH` is `ON` (the default).
 
 ### CMake options
 
@@ -35,7 +36,7 @@ And one library: `libprng30.a` (static) or `libprng30.so` (shared).
 cmake .. -DBUILD_SHARED_LIBS=ON        # build shared library instead of static
 cmake .. -DBUILD_EXAMPLES=OFF          # skip example binary
 cmake .. -DBUILD_VISUALIZER=OFF        # skip visualizer binary
-cmake .. -DENABLE_SANITIZERS=ON        # enable ASan + UBSan (use with Debug)
+cmake .. -DBUILD_BENCH=OFF             # skip benchmark dump programs
 ```
 
 ---
@@ -68,8 +69,8 @@ cd build
 ./prng30_visualizer 12345 40     # fixed seed, width=40
 ```
 
-Width must be between 32 and 4096. The centre column (the extraction point)
-is highlighted in red.
+Width must be between 32 and 4096. The centre cell (one of the three
+extraction points) is highlighted in red.
 
 ---
 
@@ -117,14 +118,14 @@ int main(void) {
 ### Choosing a width
 
 The `width` parameter controls the number of cells in the automaton.
-Wider grids have a longer period and better statistical properties but
-use more memory (2 × width bytes) and take longer to initialise.
+Wider grids use more memory (2 × width bytes) and take longer per output
+bit. Width also changes the period and statistical behaviour of the output.
 
 | Width | Memory | Notes |
 |---|---|---|
 | 32 | 64 B | minimum; short period |
-| 64 | 128 B | good default for most uses |
-| 128 | 256 B | better quality, still fast |
+| 64 | 128 B | default width |
+| 128 | 256 B | larger state |
 | 256+ | 512 B+ | for high-volume generation |
 
 ### Error handling
@@ -141,6 +142,8 @@ if (err != PRNG30_OK) {
 }
 ```
 
+`prng30_init` requires an uninitialised or previously freed state.
+Do not call it on a live state.
 `prng30_free` is always safe to call, even after a failed init.
 
 ---
@@ -162,7 +165,8 @@ Release memory. Safe on a zeroed or already-freed state.
 uint64_t prng30_generate(prng30_state *st, int nbits);
 ```
 Generate a random integer using `nbits` bits of output [1..64].
-`nbits` is silently clamped if outside this range.
+Values above 64 are clamped to 64. Values at or below 0 return 0 without
+advancing the automaton.
 
 ```c
 double prng30_generate_double(prng30_state *st);
@@ -190,8 +194,8 @@ next cell:    0    0    0    1    1    1    1    0
 Closed form: `next = left XOR (mid OR right)`. Binary `00011110` = 30.
 
 The automaton is initialised from the seed bits directly (cells 0–63),
-with `splitmix64` for wider grids. It is warmed up for `width/2` steps to
-ensure full diffusion before extraction begins. Each call to
+with `splitmix64` for wider grids. It is warmed up for `width/2` steps so
+that initial influence can spread before extraction begins. Each call to
 `prng30_generate` steps the automaton once per output bit, extracting
 three cell positions (centre, centre ± width/8) and XOR-ing them together.
 

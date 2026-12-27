@@ -28,6 +28,7 @@ typedef struct {
  * prng30_init — initialise the automaton.
  *   seed  : any 64-bit value including 0 and UINT64_MAX
  *   width : cell count [PRNG30_MIN_WIDTH .. PRNG30_MAX_WIDTH]
+ * st must be uninitialised or previously freed.
  * Returns PRNG30_OK or a negative error code.
  * On failure *st is zeroed and prng30_free is safe to call.
  */
@@ -41,7 +42,8 @@ void prng30_step(prng30_state *st);
 
 /*
  * prng30_generate — return a random integer.
- *   nbits : bits to generate [1 .. 64]; silently clamped if outside range
+ *   nbits : bits to generate [1 .. 64]; values above 64 are clamped to 64,
+ *           values at or below 0 return 0 without advancing the state
  */
 uint64_t prng30_generate(prng30_state *st, int nbits);
 
