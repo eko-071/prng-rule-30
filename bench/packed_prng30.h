@@ -12,8 +12,8 @@ typedef struct {
 } prng30_packed_state;
 
 typedef struct {
-    int count;
-    int pos[PRNG30_PACKED_MAX_TAPS];
+    uint64_t lo_mask;
+    uint64_t hi_mask;
 } prng30_packed_taps;
 
 int prng30_packed_init(prng30_packed_state *st, uint64_t seed, int width, int warmup);

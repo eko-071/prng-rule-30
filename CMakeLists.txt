@@ -12,6 +12,9 @@ option(BUILD_EXAMPLES   "Build example program"              ON)
 option(BUILD_VISUALIZER "Build animated terminal visualizer" ON)
 option(BUILD_BENCH      "Build benchmark/dump programs"      ON)
 
+include(CheckCCompilerFlag)
+check_c_compiler_flag(-mpopcnt PRNG30_HAS_POPCNT)
+
 set(WARN_FLAGS
     -Wall -Wextra -Wpedantic
     -Wstrict-prototypes -Wmissing-prototypes
@@ -57,6 +60,9 @@ if(BUILD_BENCH)
     add_library(prng30_packed STATIC bench/packed_prng30.c)
     target_include_directories(prng30_packed PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/bench)
     target_compile_options(prng30_packed PRIVATE ${WARN_FLAGS})
+    if(PRNG30_HAS_POPCNT)
+        target_compile_options(prng30_packed PRIVATE -mpopcnt)
+    endif()
 
     add_executable(packed_dump bench/packed_dump.c)
     target_link_libraries(packed_dump PRIVATE prng30_packed)
