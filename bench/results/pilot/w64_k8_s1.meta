@@ -1,0 +1,26 @@
+width=64
+k=8
+d=8
+start=32
+warmup=1024
+seed=0x83bc3059aa1a3f03
+cap=1GiB
+generator_command=./build/packed_dump 64 8 8 32 1024 0x83bc3059aa1a3f03 134217728
+tester_command=RNG_test stdin64 -tlmin 1MB -tlmax 1GB -tf 1 -te 0 -e 0.1 -tlfail -singlethreaded
+commit=92fca5894c629755eb1c5249b97dcad306c73a6a
+build_type=Release
+compiler=cc (GCC) 16.2.1 20260810
+cpu=11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+practrand_version=PractRand 0.95
+date_utc=2026-12-28T08:36:15Z
+wall_seconds=46.10
+producer_exit=0
+tester_exit=0
+timed_out=False
+last_checkpoint=length= 1 gigabyte (2^30 bytes)
+failure_checkpoint=none
+outcome=pass_at_cap
+fail_lines=0
+unusual_lines=2
+mildly_suspicious_lines=0
+suspicious_lines=0
