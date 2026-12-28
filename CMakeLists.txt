@@ -73,6 +73,9 @@ if(BUILD_BENCH)
     target_compile_options(packed_check PRIVATE ${WARN_FLAGS})
     add_test(NAME prng30_packed_check COMMAND packed_check)
 
+    add_executable(state_cycle bench/state_cycle.c)
+    target_compile_options(state_cycle PRIVATE ${WARN_FLAGS})
+
     add_executable(practrand_dump bench/practrand_dump.c)
     target_link_libraries(practrand_dump PRIVATE prng30)
     target_compile_options(practrand_dump PRIVATE ${WARN_FLAGS})

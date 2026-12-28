@@ -24,6 +24,16 @@ and warmup `width/2`.
 ./packed_check 10000
 ```
 
+`state_cycle` finds the state preperiod and cycle for widths 32 through
+64, using the library initialisation and warmup:
+
+```sh
+./state_cycle 48 0x928d83c4ed8ce451
+./state_cycle 64 0x83bc3059aa1a3f03 1000000000
+```
+
+The optional step limit prints `status=not_found` when reached.
+
 ## Legacy benchmark results
 
 These results were collected with the old three-tap extraction scheme
