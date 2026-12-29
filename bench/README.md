@@ -18,7 +18,9 @@ equality check, use `start = width/2 - width/8`, `k = 3`, `d = width/8`
 and warmup `width/2`.
 
 `packed_check` compares the packed variant against the library at
-`k = 3` for widths 64 and 128 over the recorded seeds:
+`k = 3` for widths 64 and 128 over the recorded seeds, and checks mask-parity
+extraction against a direct cell-XOR reference for `k = 1..8` at both the
+sweep and library tap settings:
 
 ```sh
 ./packed_check 10000
